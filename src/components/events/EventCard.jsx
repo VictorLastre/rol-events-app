@@ -1,34 +1,35 @@
 import { useContext } from 'react'
 import { EventsContext } from '../../context/EventsContext'
 import { AuthContext } from '../../context/AuthContext'
-import { usePermission } from '../../utils/usePermission'
-import TableForm from '../tables/TableForm'
 import TableList from '../tables/TableList'
+import TableForm from '../tables/TableForm'
+import { usePermission } from '../../utils/usePermission'
 
 function EventCard({ event }) {
-  const { tables, addTable } = useContext(EventsContext)
-
+  const { tables, addTable, deleteEvent } = useContext(EventsContext)
+  const { user } = useContext(AuthContext)
   const eventTables = tables.filter(t => t.eventId === event.id)
 
-  const { deleteEvent } = useContext(EventsContext)
-  const { user } = useContext(AuthContext)
-  const canDelete = usePermission(user?.role, 'canDeleteEvent')
-
+  const canDeleteEvent = usePermission(user?.role, 'canDeleteEvent')
+  const canCreateTable = usePermission(user?.role, 'canCreateTable')
 
   return (
-    <div>
-      <h3>{event.nombre}</h3>
+    <div className="border p-4 rounded mb-4">
+      <h2 className="text-xl font-bold">{event.nombre}</h2>
       <p>{event.descripcion}</p>
-      <p>📍 {event.lugar} | 📅 {event.fecha} | ⌚ {event.hora}</p>
+      <p>📍 {event.lugar} | 📅 {event.fecha} | ⏰ {event.hora}</p>
 
-      <TableForm eventId={event.id} onAddTable={addTable} />
+      {canCreateTable && <TableForm eventId={event.id} onAddTable={addTable} />}
       <TableList tables={eventTables} />
-      {canDelete && (
-        <button onClick={() => deleteEvent(event.id)}>
+
+      {canDeleteEvent && (
+        <button
+          onClick={() => deleteEvent(event.id)}
+          className="bg-red-500 text-white px-2 py-1 rounded mt-2"
+        >
           Borrar evento
         </button>
-    )}
-
+      )}
     </div>
   )
 }

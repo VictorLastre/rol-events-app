@@ -6,6 +6,8 @@ import NotFound from './pages/NotFound'
 import NavBar from './components/ui/NavBar'
 import ProtectedRoute from './routes/ProtectedRoute'
 import Register from './pages/Register'
+import EventsPage from './pages/EventsPage'
+
 
 function App() {
   return (
@@ -15,6 +17,15 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/events"
+          element={
+            <ProtectedRoute>
+              <EventsPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/events"
